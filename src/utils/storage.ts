@@ -2,8 +2,17 @@ import type { Contribution, RegistryState } from '../types/wishlist';
 import { INITIAL_REGISTRY } from '../data/initialRegistry';
 
 const STORAGE_KEY = 'wedding_wishlist_registry_v1';
+const SHEETS_API_URL = (import.meta.env.VITE_SHEETS_API_URL as string | undefined)?.trim() || '';
 
 export type StorageMode = 'server' | 'local';
+
+async function postToSheets(body: unknown): Promise<Response> {
+  return fetch(SHEETS_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body),
+  });
+}
 
 export function loadLocalRegistry(): RegistryState {
   try {
@@ -32,20 +41,22 @@ export function saveLocalRegistry(state: RegistryState): void {
 
 export async function loadRegistry(): Promise<{ state: RegistryState; mode: StorageMode }> {
   try {
-    const res = await fetch('/api/registry', { cache: 'no-store' });
+    const res = await fetch(SHEETS_API_URL || '/api/registry', { cache: 'no-store' });
     if (res.ok) {
       const data = (await res.json()) as RegistryState & { initialized?: boolean };
       if (data && Array.isArray(data.items)) {
         saveLocalRegistry(data);
         return { state: data, mode: 'server' };
       }
-      // Server is up, seed it with initial or local data
+      // Server/Sheets is up, seed it with initial or local data
       const seed = loadLocalRegistry();
-      const putRes = await fetch('/api/registry', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(seed),
-      });
+      const putRes = SHEETS_API_URL
+        ? await postToSheets({ action: 'putRegistry', payload: seed })
+        : await fetch('/api/registry', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(seed),
+          });
       if (putRes.ok) {
         return { state: seed, mode: 'server' };
       }
@@ -60,11 +71,13 @@ export async function loadRegistry(): Promise<{ state: RegistryState; mode: Stor
 export async function persistRegistry(state: RegistryState): Promise<StorageMode> {
   saveLocalRegistry(state);
   try {
-    const res = await fetch('/api/registry', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(state),
-    });
+    const res = SHEETS_API_URL
+      ? await postToSheets({ action: 'putRegistry', payload: state })
+      : await fetch('/api/registry', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state),
+        });
     if (res.ok) return 'server';
   } catch {
     // Ignore when running statically
@@ -89,11 +102,13 @@ export async function submitContributionToStorage(
   saveLocalRegistry(nextState);
 
   try {
-    const res = await fetch('/api/contributions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ itemId, contribution }),
-    });
+    const res = SHEETS_API_URL
+      ? await postToSheets({ action: 'addContribution', itemId, contribution })
+      : await fetch('/api/contributions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ itemId, contribution }),
+        });
     if (res.ok) {
       const payload = (await res.json()) as { registry?: RegistryState };
       if (payload.registry) {
