@@ -3,15 +3,15 @@ import type { RegistryState } from '../types/wishlist';
 export const INITIAL_REGISTRY: RegistryState = {
   version: 1,
   settings: {
-    coupleTitle: 'Our New Home Wishlist',
-    weddingDate: '2027-02-11',
+    coupleTitle: 'Our New Home Wishlist (Vignesh & Mehala)',
+    weddingDate: '2027-03-11',
     newHomeCity: 'Our First Home Together',
     welcomeMessage:
-      'As we get ready to tie the knot on February 11, 2027 and step into our new home together, your presence and blessings mean the world to us. For friends and family who asked what would help us build our space, we put together this simple wishlist — feel free to pick an item in full or chip in towards a portion via cash, gift card, or buying directly.',
+      'As we get ready to tie the knot on March 11, 2027 and step into our new home together, your presence and blessings mean the world to us. For friends and family who asked what would help us build our space, we put together this simple wishlist — feel free to pick an item in full or chip in towards a portion via cash, gift card, or buying directly.',
     cashOrUpiNote:
-      'Cash envelopes at the wedding or UPI / bank transfer are warmly welcome — we will use your contribution directly toward this item.',
+      'Cash envelopes at the wedding or UPI transfer are warmly welcome — we will use your contribution directly toward this item.',
     giftCardNote:
-      'Amazon.in Pay Gift Cards or store e-vouchers work wonderfully so we can order directly from the linked product page.',
+      'Amazon.in Gift Cards work wonderfully so we can order directly from the linked product page.',
     currency: 'INR',
   },
   items: [
@@ -62,19 +62,7 @@ export const INITIAL_REGISTRY: RegistryState = {
       illustration: 'coffee',
       coupleNote:
         'Our morning ritual! Great for slow Sunday coffees together before the week begins.',
-      contributions: [
-        {
-          id: 'seed-c1',
-          guestName: 'Sample Guest (Demo)',
-          relationshipGroup: "Bride's Friend",
-          relationshipDetail: 'College roommate',
-          coverageType: 'partial',
-          giftMethod: 'gift-card',
-          amount: 5000,
-          message: 'Wishing you both endless warm mornings together! (Demo pledge — clear in Manage Wishlist)',
-          createdAt: '2026-12-01T10:00:00.000Z',
-        },
-      ],
+      contributions: [],
     },
     {
       id: 'item-teak-dining-accent',
